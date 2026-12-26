@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import RegistrationForm
 from .models import User 
+
 # Create your views here.
 
 def register_view(request):
@@ -49,7 +50,7 @@ def login_view(request):
 
 
     return render(request,'accounts/login.html',
-                  {form:form}
+                  {'form':form}
                  )
 
 @require_POST
@@ -67,9 +68,9 @@ def dashboard_view(request):
         if user.instructor_approved:
             return render(request,'dashboards/instructor.html')
 
-        return render(request,'dashboard/pending_approvel.html')
+        return render(request,'dashboards/pending_approval.html')
 
 
-    return render(request,'dashboard/student.html')
+    return render(request,'dashboards/student.html')
 
             

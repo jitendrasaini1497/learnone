@@ -7,8 +7,18 @@ from .models import User
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
 
+
+    list_display = (
+        'username',
+        'email',
+        'role',
+        'instructor_approved',
+        'is_staff'
+    )
+
+
     fieldsets = UserAdmin.fieldsets + (
-        ("Additional Information", {"fields": ("role",)}),
+        ("Additional Information", {"fields": ("role",'instructor_approved')}),
     )
 
     add_fieldsets = UserAdmin.add_fieldsets + (

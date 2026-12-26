@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Instructor Approval</title>
+</head>
+<body>
+
+    <h1>Account Pending Approval</h1>
+
+    <p>
+        Your instructor account has been created successfully.
+    </p>
+
+    <p>
+        An administrator must approve your account
+        before you can access instructor features.
+    </p>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

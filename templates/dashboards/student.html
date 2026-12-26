@@ -1,0 +1,31 @@
+<!DOCTYPE html> 
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+</head>
+<body>
+
+     <h1>Welcome to LearnSphere!</h1>
+
+    <h2>Student Dashboard</h2>
+
+    <p>You are logged in as a student.</p>
+    <p>username: {{request.user.username}}</p>
+    <p>Email: {{request.user.email}}</p>
+
+    <h3>My Courses</h3>
+    <p>you haven't enrolled in courses yet.</p>
+
+    <form method ="POST"  action ="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+        </form> 
+
+</body>
+</html>
