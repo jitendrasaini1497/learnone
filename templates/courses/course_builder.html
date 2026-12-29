@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Builder | LearnSphere</title>
+</head>
+
+<body>
+
+    <h1>Course Builder</h1>
+
+    <h2>{{ course.title }}</h2>
+
+    <hr>
+
+    <h2>Course Sections</h2>
+
+    <!-- Display existing sections -->
+
+    {% for section in sections %}
+
+        <div>
+            <a href="?section={{ section.id }}">
+                {{ section.order }}.
+                {{ section.title }}
+            </a>
+
+            {% if selected_section.id == section.id %}
+                <strong>(Selected)</strong>
+            {% endif %}
+        </div>
+
+    {% empty %}
+
+        <p>No sections created yet.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <!-- Add a new section -->
+
+    <h2>Add New Section</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="add_section">
+
+        {{ section_form.as_p }}
+
+        <button type="submit">
+            Add Section
+        </button>
+    </form>
+
+    <hr>
+
+    <!-- Display selected section -->
+
+    {% if selected_section %}
+
+        <h2>
+            {{ selected_section.title }}
+        </h2>
+
+        <p>{{ selected_section.description }}</p>
+
+        <h3>Lessons</h3>
+
+        {% for lesson in selected_section.lessons.all %}
+
+            <div>
+                {{ lesson.order }}.
+                {{ lesson.title }}
+                ({{ lesson.duration }} minutes)
+            </div>
+
+        {% empty %}
+
+            <p>No lessons added yet.</p>
+
+        {% endfor %}
+
+        <hr>
+
+        <!-- Add a lesson -->
+
+        <h3>Add New Lesson</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="add_lesson">
+
+            <input
+        type="hidden"
+        name="section_id"
+        value="{{ selected_section.id }}"
+              >
+
+
+            {{ lesson_form.as_p }}
+
+            <button type="submit">
+                Add Lesson
+            </button>
+        </form>
+
+    {% endif %}
+
+    <hr>
+
+    <a href="{% url 'instructor_course' %}">
+        Back to My Courses
+    </a>
+
+</body>
+</html>

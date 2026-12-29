@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ course.title }} | LearnSphere</title>
+</head>
+<body>
+
+ 
+    
+    <h1>{{ course.title }}</h1>
+
+    
+
+    <p>{{ course.description }}</p>
+
+    <p>
+        Category: {{ course.category.name }}
+    </p>
+
+    <p>
+        Instructor: {{ course.instructor.username }}
+    </p>
+
+    <p>
+        Level: {{ course.get_level_display }}
+    </p>
+
+    <p>
+        Status: {{ course.get_status_display }}
+    </p>
+
+    <hr>
+
+    <h2>Course Sections</h2>
+
+    {% for section in course.sections.all %}
+
+        <h3>
+            {{ section.order }}. {{ section.title }}
+        </h3>
+
+        <p>{{ section.description }}</p>
+
+        <ul>
+            {% for lesson in section.lessons.all %}
+
+                <li>
+                    {{ lesson.title }}
+                    ({{ lesson.duration }} minutes)
+
+                    {% if lesson.is_preview %}
+                        - Preview
+                    {% endif %}
+                </li>
+
+            {% empty %}
+
+                <li>No lessons added yet.</li>
+
+            {% endfor %}
+        </ul>
+
+    {% empty %}
+
+        <p>No sections added yet.</p>
+
+    {% endfor %}
+
+    <hr>
+    <a href="{% url 'course_builder course.slug' %}">Add Sections and Lessons</a>
+   
+    <a href="{% url 'instructor_course' %}">
+        Back to My Courses
+    </a>
+
+</body>
+</html>

@@ -17,6 +17,10 @@
               <h2>Manage Your Courses</h2>
 
     <p>You haven't created any courses yet.</p>
+    <a href="{% url 'course_create' %}">Create Course</a>
+    <a href="{% url 'instructor_course' %}">
+    My Courses
+</a>
 
             <form method="POST" action="{% url 'logout' %}">
                 {% csrf_token %}

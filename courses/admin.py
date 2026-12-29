@@ -38,7 +38,6 @@ class LessonInline(admin.TabularInline):
     extra = 1
 
 
-
 @admin.register(Section)
 class SectionAdmin(admin.ModelAdmin):
     list_display = ("title", "course", "order")
