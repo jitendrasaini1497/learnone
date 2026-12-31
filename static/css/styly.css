@@ -1,0 +1,109 @@
+
+/* -------------------------
+   Global styles
+------------------------- */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    color: #333;
+}
+
+
+/* -------------------------
+   Navigation
+------------------------- */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: #333;
+    margin-left: 15px;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: bold;
+    color: #1558b0 !important;
+}
+
+
+/* -------------------------
+   Main content
+------------------------- */
+
+.page-container {
+    width: 100%;
+    min-height: calc(100vh - 120px);
+}
+
+
+/* -------------------------
+   Messages
+------------------------- */
+
+.message {
+    margin: 15px 30px;
+    padding: 12px 15px;
+    border-radius: 4px;
+}
+
+.message.success {
+    background: #dff3e4;
+    color: #176b35;
+}
+
+.message.error {
+    background: #fbe2e2;
+    color: #a12626;
+}
+
+.message.warning {
+    background: #fff1d6;
+    color: #805500;
+}
+
+
+/* -------------------------
+   Footer
+------------------------- */
+
+.footer {
+    text-align: center;
+    padding: 18px;
+    background: #fff;
+    border-top: 1px solid #ddd;
+    color: #777;
+}
+
+
+/* -------------------------
+   Responsive navigation
+------------------------- */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 12px 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .navbar a {
+        margin-left: 8px;
+    }
+
+}

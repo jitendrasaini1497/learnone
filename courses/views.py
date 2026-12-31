@@ -112,20 +112,32 @@ def course_builder(request, slug):
         instructor=request.user
     )
 
+    section_form = SectionForm()
+    lesson_form = LessonForm()
+
     # Handle form submissions
     if request.method == 'POST':
 
         action = request.POST.get('action')
 
-        # Add a new section
+        # Create a section
         if action == 'add_section':
 
-            form = SectionForm(request.POST)
+            section_form = SectionForm(request.POST)
 
-            if form.is_valid():
+            if section_form.is_valid():
 
-                section = form.save(commit=False)
+                section = section_form.save(commit=False)
                 section.course = course
+                # Automatically assign the next section order
+                last_section = course.sections.order_by('-order').first()
+
+                section.order = (
+                    last_section.order + 1
+                    if last_section
+                    else 1
+                )
+                
                 section.save()
 
                 messages.success(
@@ -137,7 +149,7 @@ def course_builder(request, slug):
                     f'{request.path}?section={section.id}'
                 )
 
-        # Add a new lesson
+        # Create a lesson
         elif action == 'add_lesson':
 
             section_id = request.POST.get('section_id')
@@ -148,35 +160,52 @@ def course_builder(request, slug):
                 course=course
             )
 
-            form = LessonForm(
+            lesson_form = LessonForm(
                 request.POST,
                 request.FILES
             )
 
-            if form.is_valid():
+            if lesson_form.is_valid():
 
-                lesson = form.save(commit=False)
+                lesson = lesson_form.save(commit=False)
                 lesson.section = section
+                last_lesson = section.lessons.order_by('-order').first()
+                 
+                lesson.order = (
+                                     last_lesson.order + 1
+                                     if last_lesson
+                                     else 1
+                                 )   
+
+
                 lesson.save()
 
                 messages.success(
                     request,
-                    'Lesson created successfully!'
+                    'Lesson created successfully! You can add another.'
                 )
 
                 return redirect(
                     f'{request.path}?section={section.id}'
                 )
 
-    # Retrieve sections
+    # Retrieve course sections and their lessons
     sections = course.sections.prefetch_related(
         'lessons'
     ).all()
 
     selected_section = None
+    selected_lesson = None
 
-    section_id = request.GET.get('section')
+    section_id = (
+        request.POST.get('section_id')
+        if request.method == 'POST'
+        and request.POST.get('action') == 'add_lesson'
+        else request.GET.get('section')
+        )
+    lesson_id = request.GET.get('lesson')
 
+    # Retrieve selected section
     if section_id:
         selected_section = get_object_or_404(
             Section,
@@ -187,6 +216,15 @@ def course_builder(request, slug):
     elif sections.exists():
         selected_section = sections.first()
 
+    # Retrieve selected lesson
+    if lesson_id and selected_section:
+
+        selected_lesson = get_object_or_404(
+            Lesson,
+            id=lesson_id,
+            section=selected_section
+        )
+
     return render(
         request,
         'courses/course_builder.html',
@@ -194,7 +232,185 @@ def course_builder(request, slug):
             'course': course,
             'sections': sections,
             'selected_section': selected_section,
-            'section_form': SectionForm(),
-            'lesson_form': LessonForm(),
+            'selected_lesson': selected_lesson,
+            'section_form': section_form,
+            'lesson_form': lesson_form,
+        }
+    )
+
+
+@login_required
+def manage_course(request, slug):
+
+    if (
+        request.user.role != User.Role.INSTRUCTOR
+        or not request.user.instructor_approved
+    ):
+        raise PermissionDenied
+
+    course = get_object_or_404(
+        Course,
+        slug=slug,
+        instructor=request.user
+    )
+
+    # Default selection
+    selected_type = request.GET.get('type', 'course')
+    section_id = request.GET.get('section')
+    lesson_id = request.GET.get('lesson')
+
+    selected_section = None
+    selected_lesson = None
+
+    course_form = CourseForms(instance=course)
+    section_form = None
+    lesson_form = None
+
+    # Handle updates
+    if request.method == 'POST':
+
+        action = request.POST.get('action')
+
+        # Update course
+        if action == 'update_course':
+
+            course_form = CourseForms(
+                request.POST,
+                request.FILES,
+                instance=course
+            )
+
+            selected_type = 'course'
+
+            if course_form.is_valid():
+
+                course_form.save()
+
+                messages.success(
+                    request,
+                    'Course updated successfully!'
+                )
+
+                return redirect(
+                    f'{request.path}?type=course'
+                )
+
+        # Update section
+        elif action == 'update_section':
+
+            section = get_object_or_404(
+                Section,
+                id=request.POST.get('section_id'),
+                course=course
+            )
+
+            selected_section = section
+            selected_type = 'section'
+            section_id = section.id
+
+            section_form = SectionForm(
+                request.POST,
+                instance=section
+            )
+
+            if section_form.is_valid():
+
+                section_form.save()
+
+                messages.success(
+                    request,
+                    'Section updated successfully!'
+                )
+
+                return redirect(
+                    f'{request.path}?type=section&section={section.id}'
+                )
+
+        # Update lesson
+        elif action == 'update_lesson':
+
+            lesson = get_object_or_404(
+                Lesson,
+                id=request.POST.get('lesson_id'),
+                section__course=course
+            )
+
+            selected_section = lesson.section
+            selected_lesson = lesson
+            selected_type = 'lesson'
+            section_id = lesson.section.id
+            lesson_id = lesson.id
+
+            lesson_form = LessonForm(
+                request.POST,
+                request.FILES,
+                instance=lesson
+            )
+
+            if lesson_form.is_valid():
+
+                lesson_form.save()
+
+                messages.success(
+                    request,
+                    'Lesson updated successfully!'
+                )
+
+                return redirect(
+                    f'{request.path}?type=lesson&section={lesson.section.id}&lesson={lesson.id}'
+                )
+
+    # Retrieve course structure
+    sections = course.sections.prefetch_related(
+        'lessons'
+    ).all()
+
+    # Retrieve selected section
+    if section_id:
+
+        selected_section = get_object_or_404(
+            Section,
+            id=section_id,
+            course=course
+        )
+
+    # Retrieve selected lesson
+    if lesson_id:
+
+        selected_lesson = get_object_or_404(
+            Lesson,
+            id=lesson_id,
+            section__course=course
+        )
+
+        selected_section = selected_lesson.section
+
+    # Prepare forms for GET requests
+    if request.method == 'GET':
+
+        if selected_type == 'section' and selected_section:
+
+            section_form = SectionForm(
+                instance=selected_section
+            )
+
+        elif selected_type == 'lesson' and selected_lesson:
+
+            lesson_form = LessonForm(
+                instance=selected_lesson
+            )
+
+    return render(
+        request,
+        'courses/manage_course.html',
+        {
+            'course': course,
+            'sections': sections,
+            'selected_type': selected_type,
+            'selected_section': selected_section,
+            'selected_lesson': selected_lesson,
+            'course_form': course_form,
+            'section_form': section_form,
+            'lesson_form': lesson_form,
         }
     )
