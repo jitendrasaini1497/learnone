@@ -1,0 +1,282 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .manage-container {
+        display: flex;
+        gap: 25px;
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .sidebar {
+        width: 260px;
+        flex-shrink: 0;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 15px;
+        background: #fff;
+    }
+
+    .workspace {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 25px;
+        background: #fff;
+    }
+
+    .sidebar a {
+        display: block;
+        padding: 9px 10px;
+        margin: 3px 0;
+        text-decoration: none;
+        color: #333;
+        border-radius: 4px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+        background: #eaf2ff;
+        color: #1558b0;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 18px;
+        font-weight: bold;
+    }
+
+    .lesson-list {
+        margin-left: 12px;
+        border-left: 2px solid #eee;
+        padding-left: 8px;
+    }
+
+    .sidebar button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .workspace form p {
+        margin-bottom: 16px;
+    }
+
+    .workspace input,
+    .workspace textarea,
+    .workspace select {
+        max-width: 100%;
+    }
+
+    .save-btn {
+        background: #1558b0;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 700px) {
+        .manage-container {
+            flex-direction: column;
+        }
+
+        .sidebar {
+            width: auto;
+        }
+    }
+</style>
+
+
+<div class="manage-container">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+
+        <h3>Course Management</h3>
+
+        <!-- Course Details -->
+        <a href="?type=course"
+           class="{% if selected_type == 'course' %}active{% endif %}">
+            Course Details
+        </a>
+
+        <hr>
+
+        <!-- Sections and Lessons -->
+        <div class="section-heading">
+            <span>Sections</span>
+            <button type="button" onclick="toggleAllSections()">
+                ↕
+            </button>
+        </div>
+
+        {% for section in sections %}
+
+            <div class="section-item">
+
+                <a href="?type=section&section={{ section.id }}"
+                   class="{% if selected_type == 'section' and selected_section.id == section.id %}active{% endif %}">
+
+                    {{ section.order }}. {{ section.title }}
+
+                </a>
+
+                <div class="lesson-list"
+                     id="lessons-{{ section.id }}">
+
+                    {% for lesson in section.lessons.all %}
+
+                        <a href="?type=lesson&section={{ section.id }}&lesson={{ lesson.id }}"
+                           class="{% if selected_lesson.id == lesson.id %}active{% endif %}">
+
+                            {{ lesson.order }}. {{ lesson.title }}
+
+                        </a>
+
+                    {% empty %}
+
+                        <small>No lessons yet</small>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>No sections created yet.</p>
+
+        {% endfor %}
+
+        <hr>
+
+        <a href="{% url 'course_builder' course.slug %}">
+            Open Course Builder
+        </a>
+
+        <a href="{% url 'instructor_course' %}">
+            Back to My Courses
+        </a>
+
+    </aside>
+
+
+    <!-- RIGHT WORKSPACE -->
+    <main class="workspace">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- EDIT COURSE -->
+        {% if selected_type == 'course' %}
+
+            <h2>Edit Course Details</h2>
+
+            <p>Update the basic information about your course.</p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_course">
+
+                {{ course_form.as_p }}
+
+                <button type="submit" class="save-btn">
+                    Save Course
+                </button>
+
+            </form>
+
+
+        <!-- EDIT SECTION -->
+        {% elif selected_type == 'section' and selected_section %}
+
+            <h2>Edit Section</h2>
+
+            <p>Update the section information.</p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_section">
+
+                <input type="hidden"
+                       name="section_id"
+                       value="{{ selected_section.id }}">
+
+                {{ section_form.as_p }}
+
+                <button type="submit" class="save-btn">
+                    Save Section
+                </button>
+
+            </form>
+
+
+        <!-- EDIT LESSON -->
+        {% elif selected_type == 'lesson' and selected_lesson %}
+
+            <h2>Edit Lesson</h2>
+
+            <p>Update the lesson content and resources.</p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_lesson">
+
+                <input type="hidden"
+                       name="lesson_id"
+                       value="{{ selected_lesson.id }}">
+
+                {{ lesson_form.as_p }}
+
+                <button type="submit" class="save-btn">
+                    Save Lesson
+                </button>
+
+            </form>
+
+
+        {% else %}
+
+            <h2>Course Management</h2>
+
+            <p>Select a course, section, or lesson from the sidebar to edit it.</p>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

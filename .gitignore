@@ -17,7 +17,11 @@ staticfiles/
 .env.*
 local_settings.py
 
+# Allow the example file
+!.env.example
+
 # Editors & OS files
 .vscode/
 .idea/
 .DS_Store
+

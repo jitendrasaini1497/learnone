@@ -3,118 +3,477 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Course Builder | LearnSphere</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #333;
+            background: #fff;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: #f7f7f7;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            margin: 0 0 8px;
+        }
+
+        .course-name {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .add-section {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: white;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 12px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-heading a {
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            flex: 1;
+            padding: 7px 0;
+        }
+
+        .section-heading.active a {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .toggle {
+            border: none;
+            background: none;
+            padding: 4px;
+        }
+
+        .lessons {
+            display: none;
+            padding-left: 22px;
+        }
+
+        .lessons.open {
+            display: block;
+        }
+
+        .lessons a {
+            display: block;
+            color: #666;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 7px 0;
+        }
+
+        .lessons a.active {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 30px;
+            font-size: 13px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        /* Main area */
+
+        .main {
+            flex: 1;
+            padding: 40px;
+            min-width: 0;
+        }
+
+        .content {
+            max-width: 650px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+        h3 {
+            font-size: 17px;
+            margin-top: 30px;
+        }
+
+        p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        form p {
+            margin-bottom: 18px;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        form input:not([type="checkbox"]),
+        form textarea,
+        form select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+        }
+
+        .secondary {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 10px 16px;
+            border-radius: 4px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #e9f7ef;
+            color: #237443;
+            font-size: 14px;
+        }
+
+        .section-form {
+            margin-top: 25px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 650px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .main {
+                padding: 25px 18px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <h1>Course Builder</h1>
+<div class="layout">
 
-    <h2>{{ course.title }}</h2>
+    <!-- LEFT SIDEBAR -->
 
-    <hr>
+    <aside class="sidebar">
 
-    <h2>Course Sections</h2>
+        <h2>Course Builder</h2>
 
-    <!-- Display existing sections -->
-
-    {% for section in sections %}
-
-        <div>
-            <a href="?section={{ section.id }}">
-                {{ section.order }}.
-                {{ section.title }}
-            </a>
-
-            {% if selected_section.id == section.id %}
-                <strong>(Selected)</strong>
-            {% endif %}
+        <div class="course-name">
+            {{ course.title }}
         </div>
 
-    {% empty %}
-
-        <p>No sections created yet.</p>
-
-    {% endfor %}
-
-    <hr>
-
-    <!-- Add a new section -->
-
-    <h2>Add New Section</h2>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        <input type="hidden" name="action" value="add_section">
-
-        {{ section_form.as_p }}
-
-        <button type="submit">
-            Add Section
+        <button
+            class="add-section"
+            onclick="showSectionForm()"
+        >
+            + Add Section
         </button>
-    </form>
 
-    <hr>
+        {% for section in sections %}
 
-    <!-- Display selected section -->
+            <div class="section">
 
-    {% if selected_section %}
+                <div class="section-heading
+                    {% if selected_section.id == section.id %}
+                        active
+                    {% endif %}
+                ">
 
-        <h2>
-            {{ selected_section.title }}
-        </h2>
+                    <button
+                        class="toggle"
+                        onclick="toggleLessons('lessons-{{ section.id }}', this)"
+                        type="button"
+                    >
+                        {% if selected_section.id == section.id %}
+                            ▼
+                        {% else %}
+                            ▶
+                        {% endif %}
+                    </button>
 
-        <p>{{ selected_section.description }}</p>
+                    <a href="?section={{ section.id }}">
+                        {{ section.order }}. {{ section.title }}
+                    </a>
 
-        <h3>Lessons</h3>
+                </div>
 
-        {% for lesson in selected_section.lessons.all %}
+                <div
+                    id="lessons-{{ section.id }}"
+                    class="lessons
+                    {% if selected_section.id == section.id %}
+                        open
+                    {% endif %}
+                    "
+                >
 
-            <div>
-                {{ lesson.order }}.
-                {{ lesson.title }}
-                ({{ lesson.duration }} minutes)
+                    {% for lesson in section.lessons.all %}
+
+                        <a
+                            href="?section={{ section.id }}&lesson={{ lesson.id }}"
+                            class="{% if selected_lesson.id == lesson.id %}active{% endif %}"
+                        >
+                            {{ lesson.order }}. {{ lesson.title }}
+                        </a>
+
+                    {% empty %}
+
+                        <p>No lessons yet.</p>
+
+                    {% endfor %}
+
+                </div>
+
             </div>
 
         {% empty %}
 
-            <p>No lessons added yet.</p>
+            <p>No sections created.</p>
 
         {% endfor %}
 
-        <hr>
+        <a class="back-link" href="{% url 'instructor_course' %}">
+            ← Back to My Courses
+        </a>
 
-        <!-- Add a lesson -->
-
-        <h3>Add New Lesson</h3>
-
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <input type="hidden" name="action" value="add_lesson">
-
-            <input
-        type="hidden"
-        name="section_id"
-        value="{{ selected_section.id }}"
-              >
+    </aside>
 
 
-            {{ lesson_form.as_p }}
+    <!-- RIGHT WORKSPACE -->
 
-            <button type="submit">
-                Add Lesson
-            </button>
-        </form>
+    <main class="main">
 
-    {% endif %}
+        <div class="content">
 
-    <hr>
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
 
-    <a href="{% url 'instructor_course' %}">
-        Back to My Courses
-    </a>
+
+            <!-- SECTION FORM -->
+
+            <div
+                id="section-panel"
+                class="{% if selected_section %}hidden{% endif %}"
+            >
+
+                <h1>Create a Section</h1>
+
+                <p>Organize your course into sections.</p>
+
+                <form method="POST" class="section-form">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="add_section"
+                    >
+
+                    {{ section_form.as_p }}
+
+                    <button class="primary" type="submit">
+                        Create Section
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- LESSON FORM -->
+
+            <div
+                id="lesson-panel"
+                class="{% if not selected_section %}hidden{% endif %}"
+            >
+
+                {% if selected_section %}
+
+                    {% if selected_lesson %}
+
+                        <h1>{{ selected_lesson.title }}</h1>
+
+                        <p>
+                            {{ selected_section.title }}
+                        </p>
+
+                        <p>
+                            {{ selected_lesson.description }}
+                        </p>
+
+                        <button
+                            class="primary"
+                            onclick="showLessonForm()"
+                            type="button"
+                        >
+                            + Add Another Lesson
+                        </button>
+
+                    {% else %}
+
+                        <h1>{{ selected_section.title }}</h1>
+
+                        <p>Add lessons to this section.</p>
+
+                    {% endif %}
+
+                    <div id="lesson-form">
+
+                        <h3>Add Lesson</h3>
+
+                        <form
+                            method="POST"
+                            enctype="multipart/form-data"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="add_lesson"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="section_id"
+                                value="{{ selected_section.id }}"
+                            >
+
+                            {{ lesson_form.as_p }}
+
+                            <button class="primary" type="submit">
+                                Save Lesson & Add Another
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            {% if not selected_section %}
+
+                <p>
+                    Create your first section to start building your course.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    function toggleLessons(id, button) {
+
+        const lessons = document.getElementById(id);
+
+        lessons.classList.toggle('open');
+
+        button.textContent = lessons.classList.contains('open')
+            ? '▼'
+            : '▶';
+    }
+
+
+    function showSectionForm() {
+
+        document.getElementById('section-panel')
+            .classList.remove('hidden');
+
+        document.getElementById('lesson-panel')
+            .classList.add('hidden');
+
+    }
+
+
+    function showLessonForm() {
+
+        document.getElementById('lesson-panel')
+            .classList.remove('hidden');
+
+        document.getElementById('section-panel')
+            .classList.add('hidden');
+
+        document.getElementById('lesson-form')
+            .classList.remove('hidden');
+
+    }
+
+</script>
 
 </body>
 </html>

@@ -40,7 +40,7 @@ class SectionForm(forms.ModelForm):
         fields = [
             'title',
             'description',
-            'order',
+            #'order',
         ]
 
 
@@ -54,6 +54,6 @@ class LessonForm(forms.ModelForm):
             'video_url',
             'attachment',
             'duration',
-            'order',
+            #'order',
             'is_preview',
         ]
