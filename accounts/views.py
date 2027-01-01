@@ -103,7 +103,7 @@ def get_student_dashboard_data(user):
 
     # Get recommended courses
     recommended_courses = Course.objects.filter(
-        status="published"
+        status="draft"
     ).exclude(
         id__in=enrolled_course_ids
     ).select_related(

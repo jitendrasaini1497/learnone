@@ -11,6 +11,8 @@ urlpatterns = [
     path('my-courses/<slug:slug>/delete/',views.delete_course,name='delete_course'),
     path('my-courses/<slug:slug>/sections/<int:section_id>/delete/',views.delete_section,name='delete_section'),
     path('my-courses/<slug:slug>/lessons/<int:lesson_id>/delete/',views.delete_lesson,name='delete_lesson'),
+    path("", views.course_list, name="course_list"),
+    path('course-details/<slug:slug>/',views.course_detail,name="course_details"),
 
 
 ]
