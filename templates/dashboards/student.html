@@ -1,31 +1,204 @@
-<!DOCTYPE html> 
-<html lang="en">
+ 
+{% extends "base.html" %}
 
-<head>
+{% block content %}
+<div class="container py-4">
 
-    <meta charset="UTF-8">
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
+            <p class="text-muted mb-0">
+                Continue your learning journey.
+            </p>
+        </div>
+    </div>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Dashboard Overview -->
+    <div class="row g-3 mb-5">
 
-    <title>Student Dashboard</title>
-</head>
-<body>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Recent Enrollments</h6>
+                    <h3>{{ recent_enrollments|length }}</h3>
+                </div>
+            </div>
+        </div>
 
-     <h1>Welcome to LearnSphere!</h1>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Recommended Courses</h6>
+                    <h3>{{ recommended_courses|length }}</h3>
+                </div>
+            </div>
+        </div>
 
-    <h2>Student Dashboard</h2>
+    </div>
 
-    <p>You are logged in as a student.</p>
-    <p>username: {{request.user.username}}</p>
-    <p>Email: {{request.user.email}}</p>
 
-    <h3>My Courses</h3>
-    <p>you haven't enrolled in courses yet.</p>
+    <!-- Recent Enrollments -->
+    <section class="mb-5">
 
-    <form method ="POST"  action ="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-        </form> 
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>My Recent Enrollments</h4>
 
-</body>
-</html>
+            <a href="{% url 'student_enrollments' %}"
+               class="btn btn-outline-primary btn-sm">
+                View All Enrollments
+            </a>
+        </div>
+
+        {% if recent_enrollments %}
+
+            <div class="row g-4">
+
+                {% for enrollment in recent_enrollments %}
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="card h-100 shadow-sm">
+
+                            {% if enrollment.course.thumbnail %}
+                                <img src="{{ enrollment.course.thumbnail.url }}"
+                                     class="card-img-top"
+                                     alt="{{ enrollment.course.title }}"
+                                     style="height: 180px; object-fit: cover;">
+                            {% endif %}
+
+                            <div class="card-body">
+
+                                <h5 class="card-title">
+                                    {{ enrollment.course.title }}
+                                </h5>
+
+                                <p class="text-muted small mb-2">
+                                    Instructor:
+                                    {{ enrollment.course.instructor.username }}
+                                </p>
+
+                                <p class="text-muted small">
+                                    Category:
+                                    {{ enrollment.course.category }}
+                                </p>
+
+                                <span class="badge bg-primary">
+                                    {{ enrollment.course.level }}
+                                </span>
+
+                            </div>
+
+                            <div class="card-footer bg-white border-0">
+                                <!-- Learning functionality will be added later -->
+                                <span class="text-muted small">
+                                    Enrolled course
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info">
+                You haven't enrolled in any courses yet.
+                Explore courses below to get started!
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Recommended Courses -->
+    <section class="mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+                <h4>Explore Courses</h4>
+                <p class="text-muted mb-0">
+                    Discover courses to expand your skills.
+                </p>
+            </div>
+
+         
+
+        </div>
+
+
+        {% if recommended_courses %}
+
+            <div class="row g-4">
+
+                {% for course in recommended_courses %}
+
+                    <div class="col-md-6 col-lg-3">
+
+                        <div class="card h-100 shadow-sm">
+
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}"
+                                     class="card-img-top"
+                                     alt="{{ course.title }}"
+                                     style="height: 160px; object-fit: cover;">
+                            {% endif %}
+
+                            <div class="card-body">
+
+                                <h5 class="card-title">
+                                    {{ course.title }}
+                                </h5>
+
+                                <p class="text-muted small">
+                                    {{ course.description|truncatewords:15 }}
+                                </p>
+
+                                <p class="small mb-2">
+                                    Instructor:
+                                    {{ course.instructor.username }}
+                                </p>
+
+                                <span class="badge bg-secondary">
+                                    {{ course.level }}
+                                </span>
+
+                            </div>
+
+                            <div class="card-footer bg-white border-0">
+
+                                <!-- Course detail functionality will be added later -->
+                                <a href="{% url 'course_detail' course.slug %}"
+                                   class="btn btn-primary btn-sm w-100">
+                                    View Course
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info">
+                No new courses available at the moment.
+                Please check back later.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}  

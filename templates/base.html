@@ -30,9 +30,12 @@
 
                 <span>{{ user.username }}</span>
 
-                <a href="{% url 'logout' %}">
-                    Logout
-                </a>
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                
+                    <button type="submit">Logout</button>
+                </form>
+              
 
             {% else %}
 

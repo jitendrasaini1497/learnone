@@ -31,11 +31,15 @@ SECRET_KEY = 'django-insecure-)=)-$ddnua-aglt9d7)ma=%y$f^)wl#u&5#vvy81=-2_88_j9s
 DEBUG = True
 
 ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    ".app.github.dev",
+    'localhost',
+    '127.0.0.1',
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://localhost:8000',
+    'http://localhost:8000',
+    'https://laughing-happiness-qvgx7g6jqvj7f9pxg-8000.app.github.dev'
+]
 
 # Application definition
 

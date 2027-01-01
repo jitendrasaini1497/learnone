@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student enrollment | LearnSphere{% endblock %}
+
+{% block content %}
+
+<div class="enrollment-container">
+
+    <h2>Welcome, {{ request.user.first_name|default:request.user.username }}!</h2>
+
+    <p>Continue learning and explore your enrolled courses.</p>
+
+    <div class="enrollment-summary">
+
+        <div class="summary-item">
+            <h3>{{ total_enrollments }}</h3>
+            <p>Enrolled Courses</p>
+        </div>
+
+    </div>
+
+    <section class="enrolled-courses">
+
+        <h3>My Courses</h3>
+
+        {% for enrollment in recent_enrollments %}
+
+            <div class="course-card">
+
+                {% if enrollment.course.thumbnail %}
+                    <img
+                        src="{{ enrollment.course.thumbnail.url }}"
+                        alt="{{ enrollment.course.title }}"
+                    >
+                {% endif %}
+
+                <div class="course-info">
+
+                    <h4>{{ enrollment.course.title }}</h4>
+
+                    <p>
+                        Instructor:
+                        {{ enrollment.course.instructor.username }}
+                    </p>
+
+                    <p>
+                        Category:
+                        {{ enrollment.course.category.name }}
+                    </p>
+
+                    <a href="#">
+                        Continue Learning
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>You haven't enrolled in any courses yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
