@@ -3,10 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.utils.text import slugify
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from accounts.models import User
-from .models import Course,Section,Lesson
+from .models import Course,Section,Lesson,Category
 from .forms import CourseForms,SectionForm,LessonForm
+from django.db.models import Q
 
 # Create your views here.
 
@@ -414,3 +417,181 @@ def manage_course(request, slug):
             'lesson_form': lesson_form,
         }
     )
+
+
+@login_required
+def course_list(request):
+
+    courses = Course.objects.filter(
+        status="draft"
+    ).select_related(
+        "instructor",
+        "category"
+    )
+
+    # Search
+    search_query = request.GET.get("q", "")
+
+    if search_query:
+        courses = courses.filter(
+            Q(title__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    # Category filter
+    category_id = request.GET.get("category")
+
+    if category_id:
+        courses = courses.filter(
+            category_id=category_id
+        )
+
+    # Level filter
+    level = request.GET.get("level")
+
+    if level:
+        courses = courses.filter(
+            level=level
+        )
+
+    context = {
+        "courses": courses,
+        "categories": Category.objects.all(),
+        "search_query": search_query,
+        "selected_category": category_id,
+        "selected_level": level,
+    }
+
+    return render(
+        request,
+        "courses/course_list.html",
+        context
+    )
+
+@login_required
+def course_detail(request, slug):
+
+    course = get_object_or_404(
+        Course.objects.select_related(
+            "instructor",
+            "category"
+        ).prefetch_related(
+            "sections__lessons"
+        ),
+        slug=slug,
+        status=Course.Status.DRAFT
+    )
+
+    context = {
+        "course": course,
+    }
+
+    return render(
+        request,
+        "courses/course_details.html",
+        context
+    )
+
+
+
+
+
+@login_required
+@require_POST
+def delete_course(request,slug):
+
+    if (request.user.role != User.Role.INSTRUCTOR
+        or not request.user.instructor_approved):
+        
+        raise PermissionDenied
+        
+
+    course = get_object_or_404(
+        Course ,
+        slug = slug,
+        instructor=request.user
+
+    )
+
+    course_title = course.title
+
+    course.delete()
+
+    messages.success(request,
+                     f'"{course_title}" was deleted successfully.')
+
+    return redirect('instructor_course')
+
+
+@login_required
+@require_POST
+def delete_section(request,slug,section_id):
+
+    if (request.user.role != User.Role.INSTRUCTOR
+            or not request.user.instructor_approved):
+            
+            raise PermissionDenied
+            
+    
+    course = get_object_or_404(
+            Course ,
+            slug = slug,
+            instructor=request.user
+    
+    )
+
+    section = get_object_or_404( 
+        Section,
+        id=section_id,
+        course=course
+        
+        )
+
+    section_title = section.title
+
+    section.delete()
+
+    messages.success(request,
+                     f'"{section_title}" and its lesson were deleted.')
+
+    return redirect(
+        f"{reverse('manage_course', kwargs={'slug': course.slug})}?type=course"
+    )
+
+
+@login_required
+@require_POST
+def delete_lesson(request, slug, lesson_id):
+
+    if (
+        request.user.role != User.Role.INSTRUCTOR
+        or not request.user.instructor_approved
+    ):
+        raise PermissionDenied
+
+    course = get_object_or_404(
+        Course,
+        slug=slug,
+        instructor=request.user
+    )
+
+    lesson = get_object_or_404(
+        Lesson,
+        id=lesson_id,
+        section__course=course
+    )
+
+    section_id = lesson.section.id
+    lesson_title = lesson.title
+
+    lesson.delete()
+
+    messages.success(
+        request,
+        f'Lesson "{lesson_title}" was deleted successfully.'
+    )
+
+    return redirect(
+        f"{reverse('manage_course', kwargs={'slug': course.slug})}?type=section&section={section_id}"
+    )
+
