@@ -1,29 +1,54 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Pending Approval | LearnSphere{% endblock %}
 
-    <title>Instructor Approval</title>
-</head>
-<body>
+{% block content %}
+<div class="approval-page">
 
-    <h1>Account Pending Approval</h1>
+    <div class="approval-card">
 
-    <p>
-        Your instructor account has been created successfully.
-    </p>
+        <div class="approval-icon">
+            <span>⏳</span>
+        </div>
 
-    <p>
-        An administrator must approve your account
-        before you can access instructor features.
-    </p>
+        <span class="approval-status">
+            ACCOUNT STATUS
+        </span>
 
-    <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-    </form>
+        <h1>Account Pending Approval</h1>
 
-</body>
-</html>
+        <p class="approval-success-message">
+            Your instructor account has been created successfully!
+        </p>
+
+        <div class="approval-info">
+            <h3>What happens next?</h3>
+
+            <p>
+                An administrator must review and approve your account
+                before you can access instructor features.
+            </p>
+
+            <p>
+                Once your account is approved, you'll be able to create
+                courses, manage lessons, and share your knowledge with students.
+            </p>
+        </div>
+
+        <div class="approval-notice">
+            <span>ℹ</span>
+            Please check back later to see whether your account has been approved.
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="approval-logout-btn">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

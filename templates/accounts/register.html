@@ -1,32 +1,34 @@
-<!DOCTYPE html>
 
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
+{% block title %}Register | LearnSphere{% endblock %}
 
-    <meta charset="UTF-8">
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <div class="auth-header">
+            <h2>Create Your Account</h2>
+            <p>Join LearnSphere and start learning today.</p>
+        </div>
 
-    <title>Register</title>
-</head>
+        <form method="POST">
+            {% csrf_token %}
 
-<body>
+            {{ form.as_p }}
 
-    <h1>Create your LearnOne Account</h1>
+            <button type="submit" class="btn btn-primary w-100">
+                Create Account
+            </button>
+        </form>
 
-    <form method="POST">
+        <div class="auth-footer">
+            <p>
+                Already have an account?
+                <a href="{% url 'login' %}">Login here</a>
+            </p>
+        </div>
 
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit">Register</button>
-
-
-    </form>
-
-
-    <p>Already have an account?<a href="{% url 'login' %}">Login</a></p>
-    </body>
-</html>
+    </div>
+</div>
+{% endblock %}

@@ -15,7 +15,7 @@ class Enrollment(models.Model):
     course =models.ForeignKey(
         "courses.Course",
         on_delete=models.CASCADE,
-        related_name="enrollemts"
+        related_name="enrollments"
     )
 
     enrolled_at = models.DateTimeField(auto_now_add=True)

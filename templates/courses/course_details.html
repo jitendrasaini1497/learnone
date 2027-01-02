@@ -1,104 +1,130 @@
 {% extends "base.html" %}
 
+{% block title %}{{ course.title }} | LearnSphere{% endblock %}
+
 {% block content %}
-<div class="container py-4">
+<div class="course-detail-page">
 
-    <!-- Course Information -->
-    <div class="row g-4 mb-5">
+    <!-- Course Overview -->
+    <div class="course-detail-header">
 
-        <div class="col-md-5">
+        <div class="course-detail-thumbnail">
             {% if course.thumbnail %}
-                <img
-                    src="{{ course.thumbnail.url }}"
-                    class="img-fluid rounded shadow-sm w-100"
-                    alt="{{ course.title }}"
-                >
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+            {% else %}
+                <div class="course-thumbnail-placeholder">
+                    <span>Course Preview</span>
+                </div>
             {% endif %}
         </div>
 
-        <div class="col-md-7">
+        <div class="course-detail-info">
 
-            <span class="badge bg-secondary mb-2">
+            <span class="course-level">
                 {{ course.get_level_display }}
             </span>
 
-            <h2>{{ course.title }}</h2>
+            <h1>{{ course.title }}</h1>
 
-            <p class="text-muted">
-                Category: {{ course.category.name }}
+            <p class="course-category">
+                {{ course.category.name }}
             </p>
 
-            <p>
-                Instructor:
-                {{ course.instructor.username }}
+            <p class="course-instructor">
+                Instructor: <strong>{{ course.instructor.username }}</strong>
             </p>
 
-            <h5 class="mt-4">About this course</h5>
+            <div class="course-description">
+                <h3>About this course</h3>
+                <p>{{ course.description }}</p>
+            </div>
 
-            <p>{{ course.description }}</p>
+            <!-- Enrollment -->
+            <div class="course-enrollment">
 
-            {% if request.user.is_authenticated %}
-                {% if request.user.role == request.user.Role.STUDENT %}
+                {% if request.user.is_authenticated %}
 
-                    <form method="POST"
-                          action="{% url 'enroll' course.slug %}">
-                        {% csrf_token %}
+                    {% if request.user.role == request.user.Role.STUDENT %}
 
-                        <button type="submit"
-                                class="btn btn-primary">
-                            Enroll Now
-                        </button>
-                    </form>
+                        {% if is_enrolled %}
+
+                            <div class="enrollment-success">
+                                You are already enrolled in this course.
+                            </div>
+
+                            <a href="{% url 'student_enrollments' %}"
+                               class="course-btn course-btn-success">
+                                Go to My Enrollments
+                            </a>
+
+                        {% else %}
+
+                            <form method="POST"
+                                  action="{% url 'enroll' course.slug %}">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="course-btn course-btn-primary">
+                                    Enroll Now
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <p class="enrollment-note">
+                            Only students can enroll in courses.
+                        </p>
+
+                    {% endif %}
 
                 {% else %}
-                    <p class="text-muted">
-                        Only students can enroll in courses.
-                    </p>
+
+                    <a href="{% url 'login' %}"
+                       class="course-btn course-btn-primary">
+                        Login to Enroll
+                    </a>
+
                 {% endif %}
-            {% else %}
-                <a href="{% url 'login' %}"
-                   class="btn btn-primary">
-                    Login to Enroll
-                </a>
-            {% endif %}
+
+            </div>
 
         </div>
-
     </div>
 
-    <!-- Course Curriculum -->
-    <section>
+    <!-- Curriculum -->
+    <section class="course-curriculum">
 
-        <h4 class="mb-3">Course Curriculum</h4>
+        <div class="curriculum-heading">
+            <h2>Course Curriculum</h2>
+            <p>Explore the sections and lessons included in this course.</p>
+        </div>
 
         {% for section in course.sections.all %}
 
-            <div class="card mb-3">
+            <div class="curriculum-section">
 
-                <div class="card-header">
-                    <h5 class="mb-0">
-                        {{ section.title }}
-                    </h5>
+                <div class="curriculum-section-header">
+                    <h3>{{ section.title }}</h3>
+                    <span>Section {{ forloop.counter }}</span>
                 </div>
 
-                <div class="card-body">
+                <div class="curriculum-lessons">
 
                     {% for lesson in section.lessons.all %}
 
-                        <div class="d-flex justify-content-between
-                                    align-items-center border-bottom py-2">
+                        <div class="curriculum-lesson">
+                            <div class="lesson-icon">▶</div>
 
                             <span>{{ lesson.title }}</span>
 
-                            <span class="badge bg-light text-dark">
-                                Lesson
-                            </span>
-
+                            <span class="lesson-label">Lesson</span>
                         </div>
 
                     {% empty %}
 
-                        <p class="text-muted mb-0">
+                        <p class="curriculum-empty">
                             No lessons available in this section.
                         </p>
 
@@ -110,9 +136,9 @@
 
         {% empty %}
 
-            <p class="text-muted">
-                Course curriculum is not available yet.
-            </p>
+            <div class="curriculum-empty-state">
+                <p>Course curriculum is not available yet.</p>
+            </div>
 
         {% endfor %}
 

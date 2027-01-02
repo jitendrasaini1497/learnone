@@ -1,57 +1,105 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My Courses | LearnSphere</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>My Courses</h1>
+{% block title %}My Courses | LearnSphere{% endblock %}
 
-    <a href="{% url 'course_create' %}">
-        Create New Course
-    </a>
+{% block content %}
 
-    <hr>
+<div class="instructor-courses-page">
+
+    <div class="courses-header">
+        <div>
+            <h1>My Courses</h1>
+            <p>Manage your courses and learning content.</p>
+        </div>
+
+        <a href="{% url 'course_create' %}" class="btn btn-primary">
+            + Create New Course
+        </a>
+    </div>
 
     {% if courses %}
 
-        {% for course in courses %}
+        <div class="instructor-course-grid">
 
-            <div>
-                <h2>{{ course.title }}</h2>
+            {% for course in courses %}
 
-                <p>
-                    Category: {{ course.category.name }}
-                </p>
+                <div class="instructor-course-card">
 
-                <p>
-                    Level: {{ course.get_level_display }}
-                </p>
+                    <div class="instructor-course-image">
+                        {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}"
+                                 alt="{{ course.title }}">
+                        {% else %}
+                            <div class="course-placeholder">
+                                {{ course.category.name }}
+                            </div>
+                        {% endif %}
+                    </div>
 
-                <p>
-                    Status: {{ course.get_status_display }}
-                </p>
+                    <div class="instructor-course-body">
 
-                <a href="{% url 'instructor_course_detail' course.slug %}">
-                    View Course
-                </a>
-                
-            </div>
+                        <div class="course-card-top">
+                            <span class="course-category">
+                                {{ course.category.name }}
+                            </span>
 
-            <hr>
+                            {% if course.status == 'published' %}
+                                <span class="status-badge published">
+                                    Published
+                                </span>
+                            {% else %}
+                                <span class="status-badge draft">
+                                    Draft
+                                </span>
+                            {% endif %}
+                        </div>
 
-        {% endfor %}
+                        <h3>{{ course.title }}</h3>
+
+                        <p class="course-level">
+                            Level: {{ course.get_level_display }}
+                        </p>
+
+                        <div class="course-card-footer">
+                            <a href="{% url 'instructor_course_detail' course.slug %}"
+                               class="btn btn-primary">
+                                Manage Course
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
 
     {% else %}
 
-        <p>You haven't created any courses yet.</p>
+        <div class="empty-courses">
+
+            <h2>You haven't created any courses yet.</h2>
+
+            <p>
+                Start sharing your knowledge by creating your first course.
+            </p>
+
+            <a href="{% url 'course_create' %}" class="btn btn-primary">
+                Create Your First Course
+            </a>
+
+        </div>
 
     {% endif %}
 
-    <a href="{% url 'dashboard' %}">
-        Back to Dashboard
-    </a>
+    <div class="courses-back-link">
+        <a href="{% url 'dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </div>
 
-</body>
-</html>
+</div>
+
+{% endblock %}

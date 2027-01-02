@@ -1,104 +1,107 @@
- 
+
 {% extends "base.html" %}
 
+{% block title %}Student Dashboard | LearnSphere{% endblock %}
+
 {% block content %}
-<div class="container py-4">
+<div class="student-dashboard">
 
-    <!-- Dashboard Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Welcome Header -->
+    <section class="student-welcome">
         <div>
-            <h2>Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2>
-            <p class="text-muted mb-0">
-                Continue your learning journey.
-            </p>
+            <span class="student-eyebrow">MY LEARNING SPACE</span>
+            <h1>
+                Welcome back,
+                {{ request.user.first_name|default:request.user.username }}!
+            </h1>
+            <p>Your next learning milestone starts here.</p>
         </div>
-    </div>
 
-    <!-- Dashboard Overview -->
-    <div class="row g-3 mb-5">
+        <a href="{% url 'course_list' %}" class="btn btn-primary">
+            Explore All Courses
+        </a>
+    </section>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6 class="text-muted">Recent Enrollments</h6>
-                    <h3>{{ recent_enrollments|length }}</h3>
-                </div>
+    <!-- Overview -->
+    <section class="student-overview">
+
+        <div class="overview-card">
+            <div class="overview-icon">📚</div>
+            <div>
+                <p>Recent Enrollments</p>
+                <h2>{{ recent_enrollments|length }}</h2>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h6 class="text-muted">Recommended Courses</h6>
-                    <h3>{{ recommended_courses|length }}</h3>
-                </div>
+        <div class="overview-card">
+            <div class="overview-icon">🎯</div>
+            <div>
+                <p>Recommended Courses</p>
+                <h2>{{ recommended_courses|length }}</h2>
             </div>
         </div>
 
-    </div>
+    </section>
 
+    <!-- Enrolled Courses -->
+    <section class="student-section">
 
-    <!-- Recent Enrollments -->
-    <section class="mb-5">
+        <div class="student-section-header">
+            <div>
+                <h2>My Recent Enrollments</h2>
+                <p>Courses you've recently joined.</p>
+            </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>My Recent Enrollments</h4>
-
-            <a href="{% url 'student_enrollments' %}"
-               class="btn btn-outline-primary btn-sm">
-                View All Enrollments
+            <a href="{% url 'student_enrollments' %}">
+                View All Enrollments →
             </a>
         </div>
 
         {% if recent_enrollments %}
 
-            <div class="row g-4">
+            <div class="student-course-grid">
 
                 {% for enrollment in recent_enrollments %}
 
-                    <div class="col-md-6 col-lg-4">
+                    <article class="student-course-card">
 
-                        <div class="card h-100 shadow-sm">
-
+                        <div class="student-course-image">
                             {% if enrollment.course.thumbnail %}
-                                <img src="{{ enrollment.course.thumbnail.url }}"
-                                     class="card-img-top"
-                                     alt="{{ enrollment.course.title }}"
-                                     style="height: 180px; object-fit: cover;">
+                                <img
+                                    src="{{ enrollment.course.thumbnail.url }}"
+                                    alt="{{ enrollment.course.title }}"
+                                >
+                            {% else %}
+                                <div class="student-image-placeholder">
+                                    LearnSphere
+                                </div>
                             {% endif %}
+                        </div>
 
-                            <div class="card-body">
+                        <div class="student-course-body">
 
-                                <h5 class="card-title">
-                                    {{ enrollment.course.title }}
-                                </h5>
+                            <span class="student-course-category">
+                                {{ enrollment.course.category }}
+                            </span>
 
-                                <p class="text-muted small mb-2">
-                                    Instructor:
-                                    {{ enrollment.course.instructor.username }}
-                                </p>
+                            <h3>{{ enrollment.course.title }}</h3>
 
-                                <p class="text-muted small">
-                                    Category:
-                                    {{ enrollment.course.category }}
-                                </p>
+                            <p>
+                                Instructor:
+                                {{ enrollment.course.instructor.username }}
+                            </p>
 
-                                <span class="badge bg-primary">
-                                    {{ enrollment.course.level }}
-                                </span>
-
-                            </div>
-
-                            <div class="card-footer bg-white border-0">
-                                <!-- Learning functionality will be added later -->
-                                <span class="text-muted small">
-                                    Enrolled course
-                                </span>
-                            </div>
+                            <span class="student-level">
+                                {{ enrollment.course.get_level_display }}
+                            </span>
 
                         </div>
 
-                    </div>
+                        <div class="student-course-footer">
+                            <span>Enrolled course</span>
+                        </div>
+
+                    </article>
 
                 {% endfor %}
 
@@ -106,84 +109,87 @@
 
         {% else %}
 
-            <div class="alert alert-info">
-                You haven't enrolled in any courses yet.
-                Explore courses below to get started!
+            <div class="student-empty">
+                <div class="empty-icon">📖</div>
+                <h3>Your learning journey starts here!</h3>
+                <p>You haven't enrolled in any courses yet.</p>
+
+                <a href="{% url 'course_list' %}"
+                   class="btn btn-primary">
+                    Explore Courses
+                </a>
             </div>
 
         {% endif %}
 
     </section>
 
-
     <!-- Recommended Courses -->
-    <section class="mb-4">
+    <section class="student-section">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-
+        <div class="student-section-header">
             <div>
-                <h4>Explore Courses</h4>
-                <p class="text-muted mb-0">
-                    Discover courses to expand your skills.
-                </p>
+                <h2>Explore Courses</h2>
+                <p>Discover new skills and expand your knowledge.</p>
             </div>
 
-         
-
+            <a href="{% url 'course_list' %}">
+                Browse All Courses →
+            </a>
         </div>
-
 
         {% if recommended_courses %}
 
-            <div class="row g-4">
+            <div class="student-course-grid recommended-grid">
 
                 {% for course in recommended_courses %}
 
-                    <div class="col-md-6 col-lg-3">
+                    <article class="student-course-card">
 
-                        <div class="card h-100 shadow-sm">
-
+                        <div class="student-course-image">
                             {% if course.thumbnail %}
-                                <img src="{{ course.thumbnail.url }}"
-                                     class="card-img-top"
-                                     alt="{{ course.title }}"
-                                     style="height: 160px; object-fit: cover;">
+                                <img
+                                    src="{{ course.thumbnail.url }}"
+                                    alt="{{ course.title }}"
+                                >
+                            {% else %}
+                                <div class="student-image-placeholder">
+                                    LearnSphere
+                                </div>
                             {% endif %}
+                        </div>
 
-                            <div class="card-body">
+                        <div class="student-course-body">
 
-                                <h5 class="card-title">
-                                    {{ course.title }}
-                                </h5>
+                            <span class="student-course-category">
+                                {{ course.category }}
+                            </span>
 
-                                <p class="text-muted small">
-                                    {{ course.description|truncatewords:15 }}
-                                </p>
+                            <h3>{{ course.title }}</h3>
 
-                                <p class="small mb-2">
-                                    Instructor:
-                                    {{ course.instructor.username }}
-                                </p>
+                            <p>
+                                {{ course.description|truncatewords:15 }}
+                            </p>
 
-                                <span class="badge bg-secondary">
-                                    {{ course.level }}
-                                </span>
+                            <p>
+                                Instructor:
+                                {{ course.instructor.username }}
+                            </p>
 
-                            </div>
-
-                            <div class="card-footer bg-white border-0">
-
-                                <!-- Course detail functionality will be added later -->
-                                <a href="{% url 'course_details' course.slug %}"
-                                   class="btn btn-primary btn-sm w-100">
-                                    View Course
-                                </a>
-
-                            </div>
+                            <span class="student-level">
+                                {{ course.get_level_display }}
+                            </span>
 
                         </div>
 
-                    </div>
+                        <div class="student-course-footer">
+                            <a href="{% url 'course_details' course.slug %}"
+                               class="btn btn-primary">
+                                View Course
+                            </a>
+                        </div>
+
+                    </article>
 
                 {% endfor %}
 
@@ -191,9 +197,9 @@
 
         {% else %}
 
-            <div class="alert alert-info">
-                No new courses available at the moment.
-                Please check back later.
+            <div class="student-empty">
+                <h3>No new courses available</h3>
+                <p>Please check back later.</p>
             </div>
 
         {% endif %}
@@ -201,4 +207,4 @@
     </section>
 
 </div>
-{% endblock %}  
+{% endblock %}

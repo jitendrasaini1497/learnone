@@ -1,16 +1,12 @@
-
 {% load static %}
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        {% block title %}LearnSphere{% endblock %}
-    </title>
+    <title>{% block title %}LearnSphere{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
@@ -20,47 +16,41 @@
 <body>
 
     <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">LearnSphere</a>
 
-        <a href="/" class="brand">
-            LearnSphere
-        </a>
+            <div class="nav-links">
+                <a href="{% url 'course_list' %}">Explore Courses</a>
 
-        <div>
-            {% if user.is_authenticated %}
+                {% if user.is_authenticated %}
+                    <span class="nav-user">{{ user.username }}</span>
 
-                <span>{{ user.username }}</span>
-
-                <form method="POST" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                
-                    <button type="submit">Logout</button>
-                </form>
-              
-
-            {% else %}
-
-                <a href="{% url 'login' %}">
-                    Login
-                </a>
-
-                <a href="{% url 'register' %}">
-                    Register
-                </a>
-
-            {% endif %}
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline">
+                            Logout
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary">
+                        Register
+                    </a>
+                {% endif %}
+            </div>
         </div>
-
     </nav>
-
 
     <main class="page-container">
 
         {% if messages %}
-            {% for message in messages %}
-                <div class="message {{ message.tags }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
         {% endif %}
 
         {% block content %}
@@ -68,11 +58,9 @@
 
     </main>
 
-
     <footer class="footer">
-        © {% now "Y" %} LearnSphere. All rights reserved.
+        <p>© {% now "Y" %} LearnSphere. All rights reserved.</p>
     </footer>
-
 
     {% block extra_js %}{% endblock %}
 

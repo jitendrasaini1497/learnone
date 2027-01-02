@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
+from enrollments.models import Enrollment
 from .models import Course,Section,Lesson,Category
 from .forms import CourseForms,SectionForm,LessonForm
 from django.db.models import Q
@@ -423,7 +424,7 @@ def manage_course(request, slug):
 def course_list(request):
 
     courses = Course.objects.filter(
-        status="draft"
+        status="published"
     ).select_related(
         "instructor",
         "category"
@@ -479,12 +480,26 @@ def course_detail(request, slug):
             "sections__lessons"
         ),
         slug=slug,
-        status=Course.Status.DRAFT
+        status=Course.Status.PUBLISHED
     )
+
+
+    is_enrolled = False
+
+    if request.user.is_authenticated:
+        if request.user.role == request.user.Role.STUDENT:
+
+            is_enrolled = Enrollment.objects.filter(
+                student=request.user,
+                course=course
+            ).exists()
 
     context = {
         "course": course,
+        "is_enrolled": is_enrolled,
     }
+
+   
 
     return render(
         request,
