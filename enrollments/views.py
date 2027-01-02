@@ -52,7 +52,7 @@ def enroll_course(request, slug):
     course = get_object_or_404(
         Course,
         slug=slug,
-        status=Course.Status.DRAFT
+        status=Course.Status.PUBLISHED
     )
 
     # Create enrollment if it doesn't already exist

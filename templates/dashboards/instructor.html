@@ -1,31 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">    
-    <head>
+{% extends "base.html" %}
 
-        <meta charset="UTF-8">
+{% block title %}Instructor Dashboard | LearnSphere{% endblock %}
 
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block content %}
+<div class="instructor-dashboard">
 
-        <title>Instructor Dashboard</title>
-    </head>
-    <body>  
-           <h1>Instructor Dashboard</h1>
+    <!-- Welcome Section -->
+    <section class="instructor-welcome">
+        <div>
+            <span class="dashboard-label">INSTRUCTOR PORTAL</span>
 
-          <p>Welcome, {{ request.user.username }}!</p>
+            <h1>Welcome back, {{ request.user.username }}!</h1>
 
-            <p>Email: {{ request.user.email }}</p>
-              <h2>Manage Your Courses</h2>
+            <p>
+                Manage your courses and continue sharing your knowledge
+                with students.
+            </p>
+        </div>
 
-    <p>You haven't created any courses yet.</p>
-    <a href="{% url 'course_create' %}">Create Course</a>
-    <a href="{% url 'instructor_course' %}">
-    My Courses
-</a>
+        <div class="welcome-icon">
+            <span>👨‍🏫</span>
+        </div>
+    </section>
 
-            <form method="POST" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form> 
-            </body>
+    <!-- Instructor Profile -->
+    <section class="instructor-profile-card">
+        <div class="profile-avatar">
+            {{ request.user.username|first|upper }}
+        </div>
 
-</html>
+        <div class="profile-details">
+            <h3>{{ request.user.username }}</h3>
+            <p>{{ request.user.email }}</p>
+            <span class="instructor-role">Instructor</span>
+        </div>
+    </section>
+
+    <!-- Course Management -->
+    <section class="instructor-management">
+
+        <div class="management-heading">
+            <div>
+                <h2>Manage Your Courses</h2>
+                <p>Create and manage your learning content.</p>
+            </div>
+        </div>
+
+        <div class="instructor-action-grid">
+
+            <!-- Create Course -->
+            <div class="instructor-action-card">
+                <div class="action-icon create-icon">
+                    <span>＋</span>
+                </div>
+
+                <h3>Create a Course</h3>
+
+                <p>
+                    Start building a new course and share your
+                    expertise with learners.
+                </p>
+
+                <a href="{% url 'course_create' %}"
+                   class="instructor-action-btn">
+                    Create Course
+                </a>
+            </div>
+
+            <!-- My Courses -->
+            <div class="instructor-action-card">
+                <div class="action-icon courses-icon">
+                    <span>▤</span>
+                </div>
+
+                <h3>My Courses</h3>
+
+                <p>
+                    View your existing courses and manage their
+                    content and lessons.
+                </p>
+
+                <a href="{% url 'instructor_course' %}"
+                   class="instructor-action-btn secondary-action-btn">
+                    Manage Courses
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}

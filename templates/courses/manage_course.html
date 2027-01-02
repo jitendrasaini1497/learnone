@@ -1,310 +1,272 @@
 
 {% extends 'base.html' %}
 
+{% block title %}Manage {{ course.title }} | LearnSphere{% endblock %}
+
 {% block content %}
 
-<style>
-    .manage-container {
-        display: flex;
-        gap: 25px;
-        max-width: 1200px;
-        margin: 30px auto;
-        padding: 0 15px;
-    }
+<div class="course-management">
 
-    .sidebar {
-        width: 260px;
-        flex-shrink: 0;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        padding: 15px;
-        background: #fff;
-    }
+    <!-- Sidebar -->
+    <aside class="management-sidebar">
 
-    .workspace {
-        flex: 1;
-        min-width: 0;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        padding: 25px;
-        background: #fff;
-    }
-
-    .sidebar a {
-        display: block;
-        padding: 9px 10px;
-        margin: 3px 0;
-        text-decoration: none;
-        color: #333;
-        border-radius: 4px;
-    }
-
-    .sidebar a:hover,
-    .sidebar a.active {
-        background: #eaf2ff;
-        color: #1558b0;
-    }
-
-    .section-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 18px;
-        font-weight: bold;
-    }
-
-    .lesson-list {
-        margin-left: 12px;
-        border-left: 2px solid #eee;
-        padding-left: 8px;
-    }
-
-    .sidebar button {
-        border: none;
-        background: none;
-        cursor: pointer;
-        font-size: 16px;
-    }
-
-    .workspace form p {
-        margin-bottom: 16px;
-    }
-
-    .workspace input,
-    .workspace textarea,
-    .workspace select {
-        max-width: 100%;
-    }
-
-    .save-btn {
-        background: #1558b0;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 4px;
-        cursor: pointer;
-    }
-
-    .back-link {
-        display: inline-block;
-        margin-top: 20px;
-    }
-
-    @media (max-width: 700px) {
-        .manage-container {
-            flex-direction: column;
-        }
-
-        .sidebar {
-            width: auto;
-        }
-    }
-</style>
-
-
-<div class="manage-container">
-
-    <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
-
-        <h3>Course Management</h3>
-
-        <!-- Course Details -->
-        <a href="?type=course"
-           class="{% if selected_type == 'course' %}active{% endif %}">
-            Course Details
-        </a>
-
-        <hr>
-
-        <!-- Sections and Lessons -->
-        <div class="section-heading">
-            <span>Sections</span>
-            <button type="button" onclick="toggleAllSections()">
-                ↕
-            </button>
+        <div class="management-sidebar-header">
+            <span class="sidebar-eyebrow">INSTRUCTOR PANEL</span>
+            <h2>Course Management</h2>
+            <p>{{ course.title }}</p>
         </div>
 
-        {% for section in sections %}
+        <nav class="management-navigation">
 
-            <div class="section-item">
+            <a href="?type=course"
+               class="management-nav-link {% if selected_type == 'course' %}active{% endif %}">
+                <span class="nav-icon">⚙</span>
+                Course Details
+            </a>
 
-                <a href="?type=section&section={{ section.id }}"
-                   class="{% if selected_type == 'section' and selected_section.id == section.id %}active{% endif %}">
+            <div class="management-nav-heading">
+                <span>COURSE CONTENT</span>
+            </div>
 
-                    {{ section.order }}. {{ section.title }}
+            {% for section in sections %}
 
-                </a>
+                <div class="management-section">
 
-                <div class="lesson-list"
-                     id="lessons-{{ section.id }}">
+                    <a href="?type=section&section={{ section.id }}"
+                       class="management-nav-link {% if selected_type == 'section' and selected_section.id == section.id %}active{% endif %}">
 
-                    {% for lesson in section.lessons.all %}
+                        <span class="nav-icon">▤</span>
+                        <span class="nav-link-text">
+                            {{ section.order }}. {{ section.title }}
+                        </span>
 
-                        <a href="?type=lesson&section={{ section.id }}&lesson={{ lesson.id }}"
-                           class="{% if selected_lesson.id == lesson.id %}active{% endif %}">
+                    </a>
 
-                            {{ lesson.order }}. {{ lesson.title }}
+                    <div class="management-lessons">
 
-                        </a>
+                        {% for lesson in section.lessons.all %}
 
-                    {% empty %}
+                            <a href="?type=lesson&section={{ section.id }}&lesson={{ lesson.id }}"
+                               class="management-lesson-link {% if selected_lesson.id == lesson.id %}active{% endif %}">
 
-                        <small>No lessons yet</small>
+                                <span>↳</span>
+                                {{ lesson.order }}. {{ lesson.title }}
 
-                    {% endfor %}
+                            </a>
+
+                        {% empty %}
+
+                            <span class="no-lessons">No lessons yet</span>
+
+                        {% endfor %}
+
+                    </div>
 
                 </div>
 
-            </div>
+            {% empty %}
 
-        {% empty %}
+                <p class="sidebar-empty">No sections created yet.</p>
 
-            <p>No sections created yet.</p>
+            {% endfor %}
 
-        {% endfor %}
+        </nav>
 
-        <hr>
+        <div class="management-sidebar-footer">
 
-        <a href="{% url 'course_builder' course.slug %}">
-            Open Course Builder
-        </a>
+            <a href="{% url 'course_builder' course.slug %}"
+               class="sidebar-action primary-sidebar-action">
+                + Open Course Builder
+            </a>
 
-        <a href="{% url 'instructor_course' %}">
-            Back to My Courses
-        </a>
+            <a href="{% url 'instructor_course' %}"
+               class="sidebar-action secondary-sidebar-action">
+                ← Back to My Courses
+            </a>
+
+        </div>
 
     </aside>
 
 
-    <!-- RIGHT WORKSPACE -->
-    <main class="workspace">
+    <!-- Main Workspace -->
+    <main class="management-workspace">
 
-        {% if messages %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
+        <div class="workspace-header">
+            <div>
+                <span class="workspace-eyebrow">MANAGE YOUR CONTENT</span>
 
+                {% if selected_type == 'course' %}
 
-        <!-- EDIT COURSE -->
-        {% if selected_type == 'course' %}
+                    <h1>Course Details</h1>
+                    <p>Update your course information and settings.</p>
 
-            <h2>Edit Course Details</h2>
+                {% elif selected_type == 'section' and selected_section %}
 
-            <p>Update the basic information about your course.</p>
+                    <h1>Edit Section</h1>
+                    <p>Update the information for this section.</p>
 
-            <form method="POST" enctype="multipart/form-data">
+                {% elif selected_type == 'lesson' and selected_lesson %}
 
-                {% csrf_token %}
+                    <h1>Edit Lesson</h1>
+                    <p>Update lesson content and learning resources.</p>
 
-                <input type="hidden"
-                       name="action"
-                       value="update_course">
+                {% else %}
 
-                {{ course_form.as_p }}
+                    <h1>Course Management</h1>
+                    <p>Select an item from the sidebar to manage it.</p>
 
-                <button type="submit" class="save-btn">
-                    Save Course
-                </button>
-
-            </form>
-
-            <form method="POST" action="{% url 'delete_course' course.slug %}"
-                onsubmit="return confirm('Are you sure you want to delete this course and all its sections and lessons?');">
-            
-                {% csrf_token %}
-            
-                <button type="submit" class="delete-btn">
-                    Delete Course
-                </button>
-            
-            </form>
+                {% endif %}
+            </div>
+        </div>
 
 
-        <!-- EDIT SECTION -->
-        {% elif selected_type == 'section' and selected_section %}
+        <div class="management-form-card">
 
-            <h2>Edit Section</h2>
+            <!-- EDIT COURSE -->
+            {% if selected_type == 'course' %}
 
-            <p>Update the section information.</p>
+                <div class="form-section-heading">
+                    <h2>Basic Information</h2>
+                    <p>Manage the details students see when browsing your course.</p>
+                </div>
 
-            <form method="POST">
+                <form method="POST" enctype="multipart/form-data">
 
-                {% csrf_token %}
+                    {% csrf_token %}
 
-                <input type="hidden"
-                       name="action"
-                       value="update_section">
+                    <input type="hidden" name="action" value="update_course">
 
-                <input type="hidden"
-                       name="section_id"
-                       value="{{ selected_section.id }}">
+                    {{ course_form.as_p }}
 
-                {{ section_form.as_p }}
+                    <div class="form-actions">
+                        <button type="submit" class="management-save-btn">
+                            Save Changes
+                        </button>
+                    </div>
 
-                <button type="submit" class="save-btn">
-                    Save Section
-                </button>
+                </form>
 
-            </form>
-            <form method="POST" action="{% url 'delete_section' course.slug selected_section.id %}"
-                onsubmit="return confirm('Delete this section and all its lessons?');">
-            
-                {% csrf_token %}
-            
-                <button type="submit" class="delete-btn">
-                    Delete Section
-                </button>
-            
-            </form>
+                <div class="danger-zone">
+                    <div>
+                        <h3>Delete this course</h3>
+                        <p>This action will permanently delete the course and its associated content.</p>
+                    </div>
 
-        <!-- EDIT LESSON -->
-        {% elif selected_type == 'lesson' and selected_lesson %}
+                    <form method="POST"
+                          action="{% url 'delete_course' course.slug %}"
+                          onsubmit="return confirm('Are you sure you want to delete this course and all its sections and lessons?');">
 
-            <h2>Edit Lesson</h2>
+                        {% csrf_token %}
 
-            <p>Update the lesson content and resources.</p>
+                        <button type="submit" class="management-delete-btn">
+                            Delete Course
+                        </button>
 
-            <form method="POST" enctype="multipart/form-data">
-
-                {% csrf_token %}
-
-                <input type="hidden"
-                       name="action"
-                       value="update_lesson">
-
-                <input type="hidden"
-                       name="lesson_id"
-                       value="{{ selected_lesson.id }}">
-
-                {{ lesson_form.as_p }}
-
-                <button type="submit" class="save-btn">
-                    Save Lesson
-                </button>
-
-            </form>
-
-            <form method="POST" action="{% url 'delete_lesson' course.slug selected_lesson.id %}"
-                onsubmit="return confirm('Are you sure you want to delete this lesson?');">
-            
-                {% csrf_token %}
-            
-                <button type="submit" class="delete-btn">
-                    Delete Lesson
-                </button>
-            
-            </form>
+                    </form>
+                </div>
 
 
-        {% else %}
+            <!-- EDIT SECTION -->
+            {% elif selected_type == 'section' and selected_section %}
 
-            <h2>Course Management</h2>
+                <div class="form-section-heading">
+                    <h2>{{ selected_section.title }}</h2>
+                    <p>Update the section name and description.</p>
+                </div>
 
-            <p>Select a course, section, or lesson from the sidebar to edit it.</p>
+                <form method="POST">
 
-        {% endif %}
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="update_section">
+                    <input type="hidden" name="section_id" value="{{ selected_section.id }}">
+
+                    {{ section_form.as_p }}
+
+                    <div class="form-actions">
+                        <button type="submit" class="management-save-btn">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="danger-zone">
+                    <div>
+                        <h3>Delete this section</h3>
+                        <p>Deleting this section will also delete its lessons.</p>
+                    </div>
+
+                    <form method="POST"
+                          action="{% url 'delete_section' course.slug selected_section.id %}"
+                          onsubmit="return confirm('Delete this section and all its lessons?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="management-delete-btn">
+                            Delete Section
+                        </button>
+
+                    </form>
+                </div>
+
+
+            <!-- EDIT LESSON -->
+            {% elif selected_type == 'lesson' and selected_lesson %}
+
+                <div class="form-section-heading">
+                    <h2>{{ selected_lesson.title }}</h2>
+                    <p>Update the lesson content, resources and settings.</p>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="update_lesson">
+                    <input type="hidden" name="lesson_id" value="{{ selected_lesson.id }}">
+
+                    {{ lesson_form.as_p }}
+
+                    <div class="form-actions">
+                        <button type="submit" class="management-save-btn">
+                            Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+                <div class="danger-zone">
+                    <div>
+                        <h3>Delete this lesson</h3>
+                        <p>This lesson will be permanently removed from the section.</p>
+                    </div>
+
+                    <form method="POST"
+                          action="{% url 'delete_lesson' course.slug selected_lesson.id %}"
+                          onsubmit="return confirm('Are you sure you want to delete this lesson?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="management-delete-btn">
+                            Delete Lesson
+                        </button>
+
+                    </form>
+                </div>
+
+            {% else %}
+
+                <div class="management-empty-state">
+                    <div class="empty-state-icon">▤</div>
+                    <h2>Choose something to manage</h2>
+                    <p>Select course details, a section, or a lesson from the sidebar.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
 
     </main>
 

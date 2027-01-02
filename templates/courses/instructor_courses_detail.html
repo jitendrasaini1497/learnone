@@ -1,82 +1,108 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ course.title }} | LearnSphere</title>
-</head>
-<body>
+{% extends "base.html" %}
 
- 
-    
-    <h1>{{ course.title }}</h1>
+{% block title %}{{ course.title }} | LearnSphere{% endblock %}
 
-    
+{% block content %}
+<div class="instructor-detail-page">
 
-    <p>{{ course.description }}</p>
+    <div class="page-header">
+        <div>
+            <a href="{% url 'instructor_course' %}" class="back-link">
+                ← Back to My Courses
+            </a>
+            <h1>{{ course.title }}</h1>
+            <p class="course-description">{{ course.description }}</p>
+        </div>
 
-    <p>
-        Category: {{ course.category.name }}
-    </p>
+        <div class="header-actions">
+            <a href="{% url 'course_builder' course.slug %}"
+               class="btn btn-primary">
+                Add Sections & Lessons
+            </a>
 
-    <p>
-        Instructor: {{ course.instructor.username }}
-    </p>
+            <a href="{% url 'manage_course' course.slug %}"
+               class="btn btn-secondary">
+                Manage Course
+            </a>
+        </div>
+    </div>
 
-    <p>
-        Level: {{ course.get_level_display }}
-    </p>
+    <div class="course-info-grid">
+        <div class="info-card">
+            <span>Category</span>
+            <strong>{{ course.category.name }}</strong>
+        </div>
 
-    <p>
-        Status: {{ course.get_status_display }}
-    </p>
+        <div class="info-card">
+            <span>Instructor</span>
+            <strong>{{ course.instructor.username }}</strong>
+        </div>
 
-    <hr>
+        <div class="info-card">
+            <span>Level</span>
+            <strong>{{ course.get_level_display }}</strong>
+        </div>
 
-    <h2>Course Sections</h2>
+        <div class="info-card">
+            <span>Status</span>
+            <strong>{{ course.get_status_display }}</strong>
+        </div>
+    </div>
 
-    {% for section in course.sections.all %}
+    <section class="curriculum-section">
+        <div class="section-heading">
+            <div>
+                <h2>Course Curriculum</h2>
+                <p>Review the sections and lessons in your course.</p>
+            </div>
+        </div>
 
-        <h3>
-            {{ section.order }}. {{ section.title }}
-        </h3>
+        {% for section in course.sections.all %}
+            <div class="curriculum-card">
+                <div class="curriculum-card-header">
+                    <span class="section-number">
+                        Section {{ section.order }}
+                    </span>
+                    <h3>{{ section.title }}</h3>
+                    <p>{{ section.description }}</p>
+                </div>
 
-        <p>{{ section.description }}</p>
+                <div class="lesson-list">
+                    {% for lesson in section.lessons.all %}
+                        <div class="lesson-item">
+                            <div>
+                                <span class="lesson-title">
+                                    {{ lesson.title }}
+                                </span>
 
-        <ul>
-            {% for lesson in section.lessons.all %}
+                                {% if lesson.is_preview %}
+                                    <span class="preview-badge">Preview</span>
+                                {% endif %}
+                            </div>
 
-                <li>
-                    {{ lesson.title }}
-                    ({{ lesson.duration }} minutes)
+                            <span class="lesson-duration">
+                                {{ lesson.duration }} min
+                            </span>
+                        </div>
+                    {% empty %}
+                        <p class="empty-message">
+                            No lessons added yet.
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <h3>No sections yet</h3>
+                <p>Start building your course by adding its first section.</p>
+                <a href="{% url 'course_builder' course.slug %}"
+                   class="btn btn-primary">
+                    Build Course
+                </a>
+            </div>
+        {% endfor %}
+    </section>
 
-                    {% if lesson.is_preview %}
-                        - Preview
-                    {% endif %}
-                </li>
-
-            {% empty %}
-
-                <li>No lessons added yet.</li>
-
-            {% endfor %}
-        </ul>
-
-    {% empty %}
-
-        <p>No sections added yet.</p>
-
-    {% endfor %}
-
-    <hr>
-    <a href="{% url 'course_builder' course.slug %}">Add Sections and Lessons</a>
-
-   <a href="{% url 'manage_course' course.slug %}">
-    Manage Course
-        </a>
-        
-    <a href="{% url 'instructor_course' %}">
-        Back to My Courses
-    </a>
-
-</body>
-</html>
+</div>
+{% endblock %}
